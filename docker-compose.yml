@@ -1,0 +1,28 @@
+services:
+  db:
+    image: pgvector/pgvector:pg15
+    container_name: some_db  # enter your odoo db container name
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo  # enter your postgresql user name or just import enf_file
+      POSTGRES_PASSWORD: odoo   # and also enter password
+    volumes:
+      - some_db_data:/var/lib/postgresql/data   # show the path to your postgresql data what where saved 
+    restart: unless-stopped
+
+  odoo:
+    build: .   # build odoo from your Dockerfile
+    container_name: some_odoo   # git it name
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+    volumes:
+      - ./custom:/opt/odoo/custom     # in custom folder you save your extra-addons, and this line move your codes in docker
+      - ./config/odoo.conf:/etc/odoo/odoo.conf    # this line move your odoo config into docker
+      - ./data/filestore:/var/lib/odoo   # this line copy your filestore into docker
+    restart: unless-stopped
+
+volumes:
+  some_db_data:
+
